@@ -114,7 +114,7 @@
     }
     function caption(img) {
       if (img.dataset && img.dataset.cap) return img.dataset.cap;
-      var f = img.closest('figure'); var c = f && f.querySelector('figcaption');
+      var f = img.closest('figure'); var c = f && f.querySelector(':scope > figcaption');
       return c ? c.textContent.trim() : (img.getAttribute('alt') || '');
     }
     function show(k) {

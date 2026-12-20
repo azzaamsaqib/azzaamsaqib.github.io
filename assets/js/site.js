@@ -114,8 +114,12 @@
     }
     function caption(img) {
       if (img.dataset && img.dataset.cap) return img.dataset.cap;
-      var f = img.closest('figure'); var c = f && f.querySelector(':scope > figcaption');
-      return c ? c.textContent.trim() : (img.getAttribute('alt') || '');
+      var f = img.closest('figure');
+      if (f && f.querySelectorAll('img').length > 1) return img.getAttribute('alt') || '';
+      var c = f && f.querySelector(':scope > figcaption');
+      if (!c) return img.getAttribute('alt') || '';
+      var t = c.querySelector('strong'), d = c.querySelector('span');
+      return t ? t.textContent.trim() + (d ? '. ' + d.textContent.trim() : '') : c.textContent.trim();
     }
     function show(k) {
       at = (k + set.length) % set.length;

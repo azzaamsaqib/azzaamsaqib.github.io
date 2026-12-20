@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="en-CA">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Self-balancing reaction wheel cube | Azzaam Saqib</title>
+<meta name="description" content="A 166 mm, 86-part reaction wheel cube that balances on an edge and a corner: OnShape frame design, control math, ESP32 firmware port and wiring.">
+<meta name="author" content="Azzaam Saqib">
+<link rel="canonical" href="https://azzaamsaqib.github.io/work/self-balancing-cube/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Self-balancing reaction wheel cube | Azzaam Saqib">
+<meta property="og:description" content="A 166 mm, 86-part reaction wheel cube that balances on an edge and a corner: OnShape frame design, control math, ESP32 firmware port and wiring.">
+<meta property="og:url" content="https://azzaamsaqib.github.io/work/self-balancing-cube/">
+<meta property="og:image" content="https://azzaamsaqib.github.io/assets/img/og-card.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#F6F5F1">
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../apple-touch-icon.png">
+<link rel="preload" href="../../assets/fonts/plex-sans-var.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../assets/css/site.css">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Person", "name": "Azzaam Saqib", "jobTitle": "Mechanical Engineering Co-op Student", "url": "https://azzaamsaqib.github.io/", "email": "your.email@example.com", "image": "https://azzaamsaqib.github.io/assets/img/headshot-480.jpg", "address": {"@type": "PostalAddress", "addressLocality": "Mississauga", "addressRegion": "ON", "addressCountry": "CA"}, "affiliation": {"@type": "CollegeOrUniversity", "name": "Toronto Metropolitan University"}, "sameAs": ["https://www.linkedin.com/in/azzaam-saqib"], "knowsAbout": ["Mechanical design", "SolidWorks", "OnShape", "AutoCAD", "GD&T", "MATLAB", "3D printing", "Robotics", "Thermodynamics"]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "CreativeWork", "name": "Self-balancing reaction wheel cube", "creator": {"@type": "Person", "name": "Azzaam Saqib"}, "dateCreated": "2026-08"}</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="../../">Azzaam Saqib</a>
+    <nav class="site-nav" aria-label="Main">
+      <ul>
+        <li><a href="../../#projects">All projects</a></li><li><a href="../../Azzaam_Saqib_Resume.pdf">Resume (PDF)</a></li><li><a href="https://www.linkedin.com/in/azzaam-saqib" rel="me">LinkedIn</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+<main id="main">
+
+<div class="wrap">
+  <header class="cs-head">
+    <p class="eyebrow">Personal project, August 2026 to present</p>
+    <h1>Self-balancing reaction wheel cube</h1>
+    <p class="lead">A cube that balances on an edge and on a corner by speeding up and slowing down three reaction wheels. I started from remrc&#39;s open-source ESP32 cube, scaled it up from 152 to 166 mm and redesigned the frame, then ported the firmware and did the wiring.</p>
+    <dl class="facts"><div><dt>Role</dt><dd>Solo</dd></div><div><dt>Tools</dt><dd>OnShape, ESP32 (Arduino C++), PLA printing, soldering</dd></div><div><dt>Size and mass</dt><dd>166 mm, 86 parts, 740 g</dd></div><div><dt>Status</dt><dd>Balancing on an edge and a corner</dd></div></dl>
+  </header>
+</div>
+
+<div class="wrap cs-body">
+  <div class="viewer" data-alt="Interactive 3D model of the cube assembly">
+    <picture><source type="image/avif" srcset="../../assets/img/cube-hero-800.avif 800w" sizes="(max-width: 1120px) 100vw, 1072px"><source type="image/webp" srcset="../../assets/img/cube-hero-800.webp 800w" sizes="(max-width: 1120px) 100vw, 1072px"><img src="../../assets/img/cube-hero-800.jpg" srcset="../../assets/img/cube-hero-800.jpg 800w" sizes="(max-width: 1120px) 100vw, 1072px" width="800" height="846" alt="CAD render of the cube assembly from the corner where the three motor faces meet" loading="lazy" decoding="async"></picture>
+    <button class="btn btn-primary load-3d" type="button" data-load-model="../../assets/models/cube.glb" data-viewer="../../assets/js/model-viewer.min.js" data-meshopt="../../assets/js/meshopt-ready.js">Rotate the 3D model (0.3 MB)</button>
+  </div>
+  <p class="small muted" style="margin-top:8px">The full OnShape assembly, converted from STEP. The three solid side panels are drawn see-through so you can see the wheels.</p>
+
+  <div class="read">
+  <section aria-labelledby="c-how">
+    <h2 id="c-how">How It Stays Up</h2>
+    <p>The cube is an inverted pendulum. When a motor speeds up its wheel, the wheel pushes back on the frame with an equal and opposite torque:</p>
+    <p class="eq"><var>&tau;</var><sub>frame</sub> = &minus;<var>I</var><sub>w</sub> <var>&alpha;</var><sub>w</sub></p>
+    <p>That torque only exists while the wheel is accelerating, so a wheel that&#39;s already at top speed can&#39;t help anymore. The controller has to keep wheel speed near zero to stay out of that saturation. About the pivot the frame follows</p>
+    <p class="eq"><var>I</var><sub>p</sub> d&sup2;<var>&theta;</var>/d<var>t</var>&sup2; = <var>m g l</var> sin <var>&theta;</var> &minus; <var>&tau;</var><sub>motor</sub></p>
+    <p>The wheel inertia breakdown and the torque the wheels have to supply are in the <a href="../../#wheel-inertia">Analysis tab</a>.</p>
+  </section>
+  </div>
+
+  <section aria-labelledby="c-arch">
+    <div class="read">
+    <h2 id="c-arch">Design</h2>
+    <p>Three faces meet at one corner and each one carries a motor, so the wheel axes are the three face normals. The other three faces are solid panels, and the electronics sit on a triangular panel in the opposite corner.</p>
+    </div>
+    <div class="table-scroll">
+    <table class="titleblock">
+      <tr><th scope="row">Frame</th><td>Three 17 mm deep open motor faces (square border with X braces to a centre ring), three solid 166 &times; 166 &times; 7 mm panels, eight 14 mm corner blocks with M3 holes</td></tr>
+      <tr><th scope="row">Reaction wheels</th><td>133 mm OD ring, 109 mm ID, 7 mm thick, with 32 &times; &Oslash;4.3 mm holes on a &Oslash;121 mm circle for M4 rim bolts. 8 curved spokes, 8 straight ribs, 29 mm hub, 15 mm shaft coupler</td></tr>
+      <tr><th scope="row">Clearances</th><td>Wheel ring to motor-face frame 1.9 mm; ring to mount arm 6.5 mm</td></tr>
+      <tr><th scope="row">Motors</th><td>3 &times; Nidec 24H404H160 brushless motors with built-in drivers, on 13 mm X-shaped mounts</td></tr>
+      <tr><th scope="row">Electronics and power</th><td>ESP32 (Freenove WROOM), MPU6050 IMU, Mini360 5 V buck converter, Spektrum 3S 450 mAh LiPo on an XT30 connector</td></tr>
+    </table>
+    </div>
+    <div class="fig-grid fig-row">
+      <figure><div class="frame"><picture><source type="image/avif" srcset="../../assets/img/cube-exploded-800.avif 800w" sizes="(max-width: 680px) 100vw, 540px"><source type="image/webp" srcset="../../assets/img/cube-exploded-800.webp 800w" sizes="(max-width: 680px) 100vw, 540px"><img src="../../assets/img/cube-exploded-800.jpg" srcset="../../assets/img/cube-exploded-800.jpg 800w" sizes="(max-width: 680px) 100vw, 540px" width="800" height="820" alt="Exploded view of the cube assembly in OnShape showing frame faces, wheels, motor mounts and corner blocks" loading="lazy" decoding="async"></picture></div><figcaption><b>Fig. 1</b> Exploded assembly. The red corner blocks tie the six faces together.</figcaption></figure>
+      <figure><div class="frame"><picture><source type="image/avif" srcset="../../assets/img/cube-exploded-2-800.avif 800w" sizes="(max-width: 680px) 100vw, 540px"><source type="image/webp" srcset="../../assets/img/cube-exploded-2-800.webp 800w" sizes="(max-width: 680px) 100vw, 540px"><img src="../../assets/img/cube-exploded-2-800.jpg" srcset="../../assets/img/cube-exploded-2-800.jpg 800w" sizes="(max-width: 680px) 100vw, 540px" width="800" height="852" alt="Second exploded view of the cube showing the electronics panel and motors" loading="lazy" decoding="async"></picture></div><figcaption><b>Fig. 2</b> Second exploded view, showing the electronics panel and the three motors.</figcaption></figure>
+    </div>
+    <div class="fig-grid fig-grid-3 fig-row">
+      <figure><div class="frame"><picture><source type="image/avif" srcset="../../assets/img/cube-wheel-800.avif 800w" sizes="(max-width: 680px) 100vw, 350px"><source type="image/webp" srcset="../../assets/img/cube-wheel-800.webp 800w" sizes="(max-width: 680px) 100vw, 350px"><img src="../../assets/img/cube-wheel-800.jpg" srcset="../../assets/img/cube-wheel-800.jpg 800w" sizes="(max-width: 680px) 100vw, 350px" width="800" height="699" alt="Reaction wheel with 32 rim bolt holes, curved spokes and a central hub" loading="lazy" decoding="async"></picture></div><figcaption><b>Fig. 3</b> Reaction wheel. Most of its inertia sits in the bolt ring.</figcaption></figure>
+      <figure><div class="frame"><picture><source type="image/avif" srcset="../../assets/img/cube-motor-mount-800.avif 800w" sizes="(max-width: 680px) 100vw, 350px"><source type="image/webp" srcset="../../assets/img/cube-motor-mount-800.webp 800w" sizes="(max-width: 680px) 100vw, 350px"><img src="../../assets/img/cube-motor-mount-800.jpg" srcset="../../assets/img/cube-motor-mount-800.jpg 800w" sizes="(max-width: 680px) 100vw, 350px" width="800" height="602" alt="X-shaped motor mount with a central motor flange" loading="lazy" decoding="async"></picture></div><figcaption><b>Fig. 4</b> X-shaped motor mount, bolted across a face at its four corners.</figcaption></figure>
+      <figure><div class="frame"><picture><source type="image/avif" srcset="../../assets/img/cube-electronics-panel-800.avif 800w" sizes="(max-width: 680px) 100vw, 350px"><source type="image/webp" srcset="../../assets/img/cube-electronics-panel-800.webp 800w" sizes="(max-width: 680px) 100vw, 350px"><img src="../../assets/img/cube-electronics-panel-800.jpg" srcset="../../assets/img/cube-electronics-panel-800.jpg 800w" sizes="(max-width: 680px) 100vw, 350px" width="800" height="708" alt="Triangular electronics panel that sits at the corner of the cube" loading="lazy" decoding="async"></picture></div><figcaption><b>Fig. 5</b> Corner panel that carries the ESP32, buck converter and IMU.</figcaption></figure>
+    </div>
+  </section>
+
+  <div class="read">
+  <section aria-labelledby="c-trade">
+    <h2 id="c-trade">Decisions I Made</h2>
+    <div class="tradeoff">
+      <h3>Scaling from 152 mm to 166 mm</h3>
+      <dl>
+        <dt>Why</dt><dd>I wanted room for my own frame and a heavier wheel. With <var>s</var> = 166/152 = 1.092, the natural frequency scales as <var>s</var><sup>&minus;1/2</sup> = 0.957, so the bigger cube falls about 4% slower and is a little easier to catch.</dd>
+        <dt>Cost</dt><dd>Gravity torque grows with the frame while the motors stay the same, so there&#39;s less torque margin. The bolted rim makes up for it by storing more momentum before the wheel saturates.</dd>
+      </dl>
+    </div>
+    <div class="tradeoff">
+      <h3>Buck Converter Instead of the 7805</h3>
+      <p>A linear regulator dropping a 12.6 V pack to 5 V turns the whole 7.6 V difference into heat, inside a closed cube. The Mini360 buck module doesn&#39;t.</p>
+    </div>
+    <div class="tradeoff">
+      <h3>Fasteners in Printed Plastic</h3>
+      <dl>
+        <dt>Choice</dt><dd>Metric button head (ISO 7380) and socket head (DIN 912) screws, with brass heat-set inserts for parts that come off often. I checked thread engagement against each panel thickness.</dd>
+        <dt>Why</dt><dd>Countersunk heads wedge into the layer lines and split them.</dd>
+      </dl>
+    </div>
+  </section>
+
+  <section aria-labelledby="c-control">
+    <h2 id="c-control">Control and Firmware</h2>
+    <p>The loop runs at 100 Hz. The gyro is accurate short term but drifts, and the accelerometer knows the true angle but picks up motor vibration, so a complementary filter blends the two:</p>
+    <p class="eq"><var>&theta;</var> = <var>a</var>&thinsp;<var>&theta;</var><sub>gyro</sub> + (1 &minus; <var>a</var>)&thinsp;<var>&theta;</var><sub>acc</sub>, &nbsp; <var>a</var> = 0.996 &nbsp;&rArr;&nbsp; <var>&tau;</var> = <var>a</var>&Delta;<var>t</var>/(1 &minus; <var>a</var>) = 2.49 s</p>
+    <p>The control law is full-state feedback, the same structure LQR gives, clamped to &plusmn;255:</p>
+    <p class="eq"><var>u</var> = <var>K</var><sub>1</sub><var>&theta;</var> + <var>K</var><sub>2</sub> d<var>&theta;</var>/d<var>t</var> + <var>K</var><sub>3</sub><var>S</var></p>
+    <p><var>K</var><sub>1</sub> sets stiffness against tilt, <var>K</var><sub>2</sub> adds damping, and <var>K</var><sub>3</sub> stops the wheels winding up. There are no wheel encoders, so <var>S</var> is the running sum of past motor commands standing in for wheel speed. On the corner, the two tilt commands get split across three wheels that sit 120&deg; apart seen from above:</p>
+    <p class="eq"><var>m</var><sub>1</sub> = 0.5<var>X</var> &minus; 0.75<var>Y</var>, &nbsp; <var>m</var><sub>2</sub> = 0.5<var>X</var> + 0.75<var>Y</var>, &nbsp; <var>m</var><sub>3</sub> = &minus;<var>X</var></p>
+    <p>Those always add to zero, so the wheels never twist the cube about the vertical axis. ESP32 Arduino core 3.x removed the LEDC functions the original code used, so I ported every call to <code>ledcAttachChannel</code> and <code>ledcWriteChannel</code>.</p>
+  </section>
+
+  <section aria-labelledby="c-elec">
+    <h2 id="c-elec">Electronics</h2>
+    <p>I mapped the wiring from remrc&#39;s schematic and the Nidec pinout. The motors commutate themselves, so the ESP32 only sends speed, direction and brake. The LiPo feeds the motors directly and the buck converter powers the ESP32, with the IMU on the 3.3 V rail. A 33 k&Omega; / 10 k&Omega; divider brings a full 12.6 V pack down to 2.93 V for battery sensing, under the 3.3 V pin limit.</p>
+    <div class="table-scroll">
+    <table class="data narrow">
+      <caption>ESP32 pin map</caption>
+      <thead><tr><th scope="col">Signal</th><th scope="col">GPIO</th></tr></thead>
+      <tbody>
+        <tr><td>MPU6050 SDA / SCL</td><td class="mono">21 / 22</td></tr>
+        <tr><td>Motor 1 DIR / PWM</td><td class="mono">4 / 32</td></tr>
+        <tr><td>Motor 2 DIR / PWM</td><td class="mono">15 / 25</td></tr>
+        <tr><td>Motor 3 DIR / PWM</td><td class="mono">5 / 18</td></tr>
+        <tr><td>Shared brake / buzzer</td><td class="mono">26 / 27</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <div class="fig-grid fig-row">
+            <figure><div class="frame crop pos-mid"><picture><source type="image/avif" srcset="../../assets/img/cube-photo-0414-800.avif 800w, ../../assets/img/cube-photo-0414-1600.avif 1600w" sizes="(max-width: 680px) 100vw, 340px"><source type="image/webp" srcset="../../assets/img/cube-photo-0414-800.webp 800w, ../../assets/img/cube-photo-0414-1600.webp 1600w" sizes="(max-width: 680px) 100vw, 340px"><img src="../../assets/img/cube-photo-0414-800.jpg" srcset="../../assets/img/cube-photo-0414-800.jpg 800w, ../../assets/img/cube-photo-0414-1600.jpg 1600w" sizes="(max-width: 680px) 100vw, 340px" width="1600" height="1278" alt="Breadboard wired to the IMU mounted on the printed triangular corner panel" loading="lazy" decoding="async"></picture></div><figcaption><b>Fig. 6</b> Bench bring-up on a breadboard before anything went inside the frame.</figcaption></figure>
+    </div>
+  </section>
+
+  <section aria-labelledby="c-tune">
+    <h2 id="c-tune">Calibration and Tuning</h2>
+    <p>The printed cube&#39;s centre of mass isn&#39;t exactly at its geometric centre, so I recorded the real balance angle at the corner and three edges and stored them in EEPROM. The gains are adjustable live over Bluetooth. I started from remrc&#39;s gains with <var>K</var><sub>2</sub> about 10% lower for the bigger frame, then tuned <var>K</var><sub>1</sub>, <var>K</var><sub>2</sub> and <var>K</var><sub>3</sub> in that order on one edge before moving to the corner. Slow falling meant <var>K</var><sub>1</sub> was low, buzzing meant <var>K</var><sub>2</sub> was high, and falling after a few seconds as a wheel wound up meant <var>K</var><sub>3</sub> was low.</p>
+    <p>One fix came from the shop instead of the CAD: bolt ends were rubbing a wheel rim, so I sanded the contact points in place while the motor spun the wheel like a lathe.</p>
+  </section>
+
+  <section aria-labelledby="c-next">
+    <h2 id="c-next">What I&#39;d Do Next</h2>
+    <p>Measure the finished wheel inertia with a pendulum test, then calculate the gains with LQR from that measured model instead of tuning by hand. After that, a Cubli-style jump, where a wheel spins up and the motor&#39;s brake flips the cube up onto its corner.</p>
+  </section>
+  </div>
+
+  <section aria-labelledby="c-build">
+    <div class="read"><h2 id="c-build">Build and Drawings</h2></div>
+    <div class="fig-grid fig-row">
+      <figure><div class="frame"><picture><source type="image/avif" srcset="../../assets/img/cube-photo-600.avif 600w, ../../assets/img/cube-photo-1200.avif 1200w" sizes="(max-width: 680px) 100vw, 540px"><source type="image/webp" srcset="../../assets/img/cube-photo-600.webp 600w, ../../assets/img/cube-photo-1200.webp 1200w" sizes="(max-width: 680px) 100vw, 540px"><img src="../../assets/img/cube-photo-600.jpg" srcset="../../assets/img/cube-photo-600.jpg 600w, ../../assets/img/cube-photo-1200.jpg 1200w" sizes="(max-width: 680px) 100vw, 540px" width="1200" height="1206" alt="The assembled cube with its three reaction wheels and motors" loading="lazy" decoding="async"></picture></div><figcaption><b>Fig. 7</b> The assembled cube.</figcaption></figure>
+      <figure><div class="frame"><picture><source type="image/avif" srcset="../../assets/img/cube-motor-mount-drawing-1000.avif 1000w, ../../assets/img/cube-motor-mount-drawing-2000.avif 2000w" sizes="(max-width: 680px) 100vw, 540px"><source type="image/webp" srcset="../../assets/img/cube-motor-mount-drawing-1000.webp 1000w, ../../assets/img/cube-motor-mount-drawing-2000.webp 2000w" sizes="(max-width: 680px) 100vw, 540px"><img src="../../assets/img/cube-motor-mount-drawing-1000.jpg" srcset="../../assets/img/cube-motor-mount-drawing-1000.jpg 1000w, ../../assets/img/cube-motor-mount-drawing-2000.jpg 2000w" sizes="(max-width: 680px) 100vw, 540px" width="2000" height="1545" alt="Engineering drawing of the first-revision motor mount with GD&amp;T callouts" loading="lazy" decoding="async"></picture></div><figcaption><b>Fig. 8</b> My drawing of the first-revision motor mount, with position tolerance on the hole pattern and perpendicularity on the bore.</figcaption></figure>
+    </div>
+  </section>
+
+  <div class="read">
+  <section aria-labelledby="c-credit">
+    <h2 id="c-credit">Credits</h2>
+    <p>The electronics layout and original firmware come from remrc&#39;s open-source <a href="https://github.com/remrc/Self-Balancing-Cube">Self-Balancing-Cube</a>. The frame, wheels and mounts are my design, along with the core 3.x port and the power and wiring changes.</p>
+  </section>
+  </div>
+</div>
+
+</main>
+<footer class="site-footer">
+  <div class="wrap">
+    <ul class="contact-list"><li>Email: <span class="mono">your.email@example.com</span><button class="copy-btn" type="button" data-copy="your.email@example.com">Copy</button></li><li><a href="https://www.linkedin.com/in/azzaam-saqib" rel="me">LinkedIn</a> <span class="muted">/</span> <a href="../../Azzaam_Saqib_Resume.pdf">Resume (PDF)</a></li></ul>
+    <p class="small muted">Mississauga, Ontario. Last updated December 2026.</p>
+  </div>
+</footer>
+<div id="live" class="skip" aria-live="polite"></div>
+<script src="../../assets/js/site.js" defer></script>
+</body>
+</html>

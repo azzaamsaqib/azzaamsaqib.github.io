@@ -323,3 +323,8 @@ table.data.narrow { max-width: 360px; }
 }
 .tiles.wide .tile .frame { aspect-ratio: 16 / 9; }
 .tile.cover .frame img { object-fit: cover; }
+.pair-imgs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.pair-imgs .frame img { aspect-ratio: 16 / 10; object-fit: contain; }
+.story .pair-fig { margin-bottom: 14px; }
+.story > div + figure, .story figure + figure { margin-top: 0; }
+.ds.side .story { gap: 16px; }
